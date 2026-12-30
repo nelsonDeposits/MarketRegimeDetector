@@ -2,7 +2,7 @@
 
 ### Market Regime Detection Using Gaussian Hidden Markov Models and Dynamic Portfolio Allocation
 
-Ani Python project focused on financial time-series analysis, market regime detection, statistical modelling, and dynamic portfolio allocation.
+An academic Python project focused on financial time-series analysis, market regime detection, statistical modelling, and dynamic portfolio allocation.
 
 ---
 
@@ -91,13 +91,7 @@ The historical data are downloaded using the `yfinance` Python library.
 
 The initial HMM uses two observable variables:
 
-$$
-X_t =
-\begin{bmatrix}
-r_t \\
-\sigma_t^{(20)}
-\end{bmatrix}
-$$
+$$ X_t = \begin{bmatrix} r_t \\ \sigma_t^{(20)} \end{bmatrix} $$
 
 Where:
 
@@ -110,9 +104,7 @@ The objective is to describe market conditions through both return behaviour and
 
 Daily logarithmic returns are calculated from consecutive closing prices:
 
-$$
-r_t = \ln\left(\frac{C_t}{C_{t-1}}\right)
-$$
+$$ r_t = \ln\left(\frac{C_t}{C_{t-1}}\right) $$
 
 Where:
 
@@ -121,9 +113,7 @@ Where:
 
 Logarithmic returns are used because they are additive over time:
 
-$$
-r_{t,t+n} = \sum_{i=1}^{n}r_{t+i}
-$$
+$$ r_{t,t+n} = \sum_{i=1}^{n}r_{t+i} $$
 
 They also provide a convenient representation of relative price changes.
 
@@ -133,23 +123,11 @@ Historical volatility is estimated using a rolling window of 20 daily returns.
 
 First, the rolling mean is calculated:
 
-$$
-\bar r_t =
-\frac{1}{20}
-\sum_{i=0}^{19}r_{t-i}
-$$
+$$ \bar r_t = \frac{1}{20} \sum_{i=0}^{19}r_{t-i} $$
 
 The rolling sample standard deviation is then:
 
-$$
-\sigma_t^{(20)}
-=
-\sqrt{
-\frac{1}{19}
-\sum_{i=0}^{19}
-(r_{t-i}-\bar r_t)^2
-}
-$$
+$$ \sigma_t^{(20)} = \sqrt{ \frac{1}{19} \sum_{i=0}^{19} (r_{t-i}-\bar r_t)^2 } $$
 
 The volatility is expressed as a daily, non-annualised standard deviation.
 
@@ -163,9 +141,7 @@ To prevent one variable from dominating the estimation procedure, the features a
 
 For each feature:
 
-$$
-Z_t = \frac{X_t-\mu}{s}
-$$
+$$ Z_t = \frac{X_t-\mu}{s} $$
 
 Where:
 
@@ -227,15 +203,7 @@ The feature engineering process follows this sequence:
 
 The resulting feature matrix is:
 
-$$
-X =
-\begin{bmatrix}
-r_1 & \sigma_1^{(20)} \\
-r_2 & \sigma_2^{(20)} \\
-\vdots & \vdots \\
-r_T & \sigma_T^{(20)}
-\end{bmatrix}
-$$
+$$ X = \begin{bmatrix} r_1 & \sigma_1^{(20)} \\ r_2 & \sigma_2^{(20)} \\ \vdots & \vdots \\ r_T & \sigma_T^{(20)} \end{bmatrix} $$
 
 Where $T$ represents the number of valid observations.
 
@@ -257,43 +225,25 @@ Let $S_t$ represent the hidden market state at time $t$.
 
 The model assumes that:
 
-$$
-S_t \in \{1,2,\ldots,K\}
-$$
+$$ S_t \in \{1,2,\ldots,K\} $$
 
 Where $K$ is the number of hidden states.
 
 The hidden state sequence follows a first-order Markov process:
 
-$$
-P(S_t \mid S_{1:t-1})
-=
-P(S_t \mid S_{t-1})
-$$
+$$ P(S_t \mid S_{1:t-1}) = P(S_t \mid S_{t-1}) $$
 
 The transition probabilities are represented by a matrix:
 
-$$
-A =
-\begin{bmatrix}
-a_{11} & a_{12} & \cdots & a_{1K} \\
-a_{21} & a_{22} & \cdots & a_{2K} \\
-\vdots & \vdots & \ddots & \vdots \\
-a_{K1} & a_{K2} & \cdots & a_{KK}
-\end{bmatrix}
-$$
+$$ A = \begin{bmatrix} a_{11} & a_{12} & \cdots & a_{1K} \\ a_{21} & a_{22} & \cdots & a_{2K} \\ \vdots & \vdots & \ddots & \vdots \\ a_{K1} & a_{K2} & \cdots & a_{KK} \end{bmatrix} $$
 
 Where:
 
-$$
-a_{ij}=P(S_t=j\mid S_{t-1}=i)
-$$
+$$ a_{ij}=P(S_t=j\mid S_{t-1}=i) $$
 
 Each row of the transition matrix satisfies:
 
-$$
-\sum_{j=1}^{K}a_{ij}=1
-$$
+$$ \sum_{j=1}^{K}a_{ij}=1 $$
 
 ### 6.2. Gaussian emission distributions
 
@@ -301,11 +251,7 @@ The observed feature vector is assumed to follow a multivariate Gaussian distrib
 
 For state $i$:
 
-$$
-X_t \mid S_t=i
-\sim
-\mathcal N(\mu_i,\Sigma_i)
-$$
+$$ X_t \mid S_t=i \sim \mathcal N(\mu_i,\Sigma_i) $$
 
 Where:
 
@@ -314,26 +260,13 @@ Where:
 
 The emission probability density is:
 
-$$
-P(X_t\mid S_t=i)
-=
-\frac{1}
-{(2\pi)^{d/2}\sqrt{|\Sigma_i|}}
-\exp\left(
--\frac12
-(X_t-\mu_i)^T
-\Sigma_i^{-1}
-(X_t-\mu_i)
-\right)
-$$
+$$ P(X_t\mid S_t=i) = \frac{1} {(2\pi)^{d/2}\sqrt{|\Sigma_i|}} \exp\left( -\frac12 (X_t-\mu_i)^T \Sigma_i^{-1} (X_t-\mu_i) \right) $$
 
 Where $d$ is the number of observed features.
 
 In the initial implementation:
 
-$$
-d=2
-$$
+$$ d=2 $$
 
 The covariance structure is set to `full`, allowing the model to capture the relationship between returns and volatility within each state.
 
@@ -343,17 +276,11 @@ The model parameters are estimated using the Baum-Welch algorithm, an Expectatio
 
 The estimation process aims to maximise the likelihood of the observed feature sequence:
 
-$$
-\mathcal L(\theta)
-=
-\log P(X_{1:T}\mid\theta)
-$$
+$$ \mathcal L(\theta) = \log P(X_{1:T}\mid\theta) $$
 
 Where $\theta$ represents the HMM parameters:
 
-$$
-\theta=(\pi,A,\mu,\Sigma)
-$$
+$$ \theta=(\pi,A,\mu,\Sigma) $$
 
 The implementation uses:
 
@@ -395,9 +322,7 @@ The `HMMPredictor` component uses the `predict_proba()` method provided by `hmml
 
 It calculates the smoothed probabilities:
 
-$$
-P(S_t=i\mid X_{1:T})
-$$
+$$ P(S_t=i\mid X_{1:T}) $$
 
 These probabilities use the complete observation sequence, including observations occurring after time $t$.
 
@@ -405,11 +330,7 @@ They are therefore useful for retrospective analysis and visualisation of histor
 
 The most likely state is obtained using:
 
-$$
-\hat S_t
-=
-\arg\max_i P(S_t=i\mid X_{1:T})
-$$
+$$ \hat S_t = \arg\max_i P(S_t=i\mid X_{1:T}) $$
 
 ### 6.7. Filtered state probabilities
 
@@ -417,31 +338,15 @@ The `HMMFilter` component implements the forward filtering procedure.
 
 Unlike smoothed probabilities, filtered probabilities use only the observations available up to the current time:
 
-$$
-P(S_t=i\mid X_{1:t})
-$$
+$$ P(S_t=i\mid X_{1:t}) $$
 
 The prediction step calculates:
 
-$$
-\bar{\alpha}_t(j)
-=
-\sum_{i=1}^{K}
-\alpha_{t-1}(i)a_{ij}
-$$
+$$ \bar{\alpha}_t(j) = \sum_{i=1}^{K} \alpha_{t-1}(i)a_{ij} $$
 
 The update step incorporates the current observation:
 
-$$
-\alpha_t(j)
-=
-\frac{
-P(X_t\mid S_t=j)\bar{\alpha}_t(j)
-}{
-\sum_{k=1}^{K}
-P(X_t\mid S_t=k)\bar{\alpha}_t(k)
-}
-$$
+$$ \alpha_t(j) = \frac{ P(X_t\mid S_t=j)\bar{\alpha}_t(j) }{ \sum_{k=1}^{K} P(X_t\mid S_t=k)\bar{\alpha}_t(k) } $$
 
 Where:
 
@@ -451,9 +356,7 @@ Where:
 
 The resulting probabilities satisfy:
 
-$$
-\sum_{j=1}^{K}\alpha_t(j)=1
-$$
+$$ \sum_{j=1}^{K}\alpha_t(j)=1 $$
 
 Filtered probabilities are particularly important for the future portfolio allocation strategy because they do not require future observations.
 
@@ -469,24 +372,13 @@ Several Gaussian HMMs are trained using different values of $K$.
 
 The initial comparison considers:
 
-$$
-K\in\{2,3,4\}
-$$
+$$ K\in\{2,3,4\} $$
 
 ### 7.1. Number of free parameters
 
 For a Gaussian HMM with full covariance matrices, the number of free parameters is:
 
-$$
-p =
-(K-1)
-+
-K(K-1)
-+
-Kd
-+
-\frac{Kd(d+1)}{2}
-$$
+$$ p = (K-1) + K(K-1) + Kd + \frac{Kd(d+1)}{2} $$
 
 The different terms correspond to:
 
@@ -507,9 +399,7 @@ For the initial model, $d=2$.
 
 The Akaike Information Criterion penalises model complexity while rewarding higher likelihood.
 
-$$
-AIC=2p-2\mathcal L
-$$
+$$ AIC=2p-2\mathcal L $$
 
 Where:
 
@@ -522,9 +412,7 @@ A lower AIC indicates a better trade-off between model fit and complexity.
 
 The Bayesian Information Criterion introduces a penalty that depends on the number of observations.
 
-$$
-BIC=p\ln(T)-2\mathcal L
-$$
+$$ BIC=p\ln(T)-2\mathcal L $$
 
 Where:
 
@@ -594,15 +482,11 @@ The objective is to identify the differences between the statistical distributio
 
 The estimated transition matrix describes the probability of moving from one regime to another.
 
-$$
-A=(a_{ij})
-$$
+$$ A=(a_{ij}) $$
 
 The diagonal elements represent the probability of remaining in the same regime:
 
-$$
-a_{ii}=P(S_t=i\mid S_{t-1}=i)
-$$
+$$ a_{ii}=P(S_t=i\mid S_{t-1}=i) $$
 
 A high diagonal probability indicates a persistent regime.
 
@@ -610,9 +494,7 @@ A high diagonal probability indicates a persistent regime.
 
 Under a homogeneous first-order Markov model, the expected duration of state $i$ is:
 
-$$
-D_i=\frac{1}{1-a_{ii}}
-$$
+$$ D_i=\frac{1}{1-a_{ii}} $$
 
 Where:
 
@@ -715,9 +597,7 @@ Instead of relying exclusively on the most likely hidden state, the strategy wil
 
 Let:
 
-$$
-P(S_t=i\mid X_{1:t})
-$$
+$$ P(S_t=i\mid X_{1:t}) $$
 
 represent the probability of being in regime $i$ at time $t$.
 
@@ -725,11 +605,7 @@ Let $w_i$ represent the target portfolio allocation associated with regime $i$.
 
 The resulting portfolio allocation is:
 
-$$
-w_t=
-\sum_{i=1}^{K}
-P(S_t=i\mid X_{1:t})w_i
-$$
+$$ w_t= \sum_{i=1}^{K} P(S_t=i\mid X_{1:t})w_i $$
 
 This approach produces a weighted combination of the allocations associated with the different regimes.
 
@@ -741,15 +617,11 @@ The allocation framework will ensure that portfolio weights satisfy the required
 
 For a fully invested long-only portfolio:
 
-$$
-\sum_{i=1}^{N}w_{i,t}=1
-$$
+$$ \sum_{i=1}^{N}w_{i,t}=1 $$
 
 And:
 
-$$
-0\leq w_{i,t}\leq 1
-$$
+$$ 0\leq w_{i,t}\leq 1 $$
 
 Additional constraints may be introduced to control:
 
@@ -775,19 +647,11 @@ Let:
 
 The portfolio return is:
 
-$$
-r_{p,t+1}
-=
-\sum_{i=1}^{N}w_{i,t}r_{i,t+1}
-$$
+$$ r_{p,t+1} = \sum_{i=1}^{N}w_{i,t}r_{i,t+1} $$
 
 The portfolio value evolves according to:
 
-$$
-V_{t+1}
-=
-V_t(1+r_{p,t+1})
-$$
+$$ V_{t+1} = V_t(1+r_{p,t+1}) $$
 
 Before transaction costs are incorporated.
 
@@ -811,18 +675,11 @@ The strategy will incorporate costs based on the amount of portfolio turnover.
 
 A basic turnover measure is:
 
-$$
-Turnover_t
-=
-\sum_{i=1}^{N}
-|w_{i,t}-w_{i,t-1}|
-$$
+$$ Turnover_t = \sum_{i=1}^{N} |w_{i,t}-w_{i,t-1}| $$
 
 Transaction costs can then be modelled as:
 
-$$
-Cost_t=c\cdot Turnover_t
-$$
+$$ Cost_t=c\cdot Turnover_t $$
 
 Where $c$ represents the assumed transaction cost rate.
 
@@ -845,12 +702,7 @@ The backtesting framework will calculate several performance indicators.
 
 #### Compound Annual Growth Rate
 
-$$
-CAGR=
-\left(
-\frac{V_T}{V_0}
-\right)^{\frac{252}{T}}-1
-$$
+$$ CAGR= \left( \frac{V_T}{V_0} \right)^{\frac{252}{T}}-1 $$
 
 Where:
 
@@ -860,18 +712,11 @@ Where:
 
 #### Annualised volatility
 
-$$
-\sigma_{ann}
-=
-\sigma_{daily}\sqrt{252}
-$$
+$$ \sigma_{ann} = \sigma_{daily}\sqrt{252} $$
 
 #### Sharpe ratio
 
-$$
-Sharpe=
-\frac{R_p-R_f}{\sigma_{ann}}
-$$
+$$ Sharpe= \frac{R_p-R_f}{\sigma_{ann}} $$
 
 Where:
 
@@ -881,10 +726,7 @@ Where:
 
 #### Sortino ratio
 
-$$
-Sortino=
-\frac{R_p-R_f}{\sigma_{downside}}
-$$
+$$ Sortino= \frac{R_p-R_f}{\sigma_{downside}} $$
 
 The downside deviation measures the volatility of returns below a specified target.
 
@@ -892,16 +734,11 @@ The downside deviation measures the volatility of returns below a specified targ
 
 The drawdown at time $t$ is:
 
-$$
-DD_t=
-\frac{V_t}{\max_{s\leq t}V_s}-1
-$$
+$$ DD_t= \frac{V_t}{\max_{s\leq t}V_s}-1 $$
 
 The maximum drawdown is:
 
-$$
-MDD=\min_t DD_t
-$$
+$$ MDD=\min_t DD_t $$
 
 These indicators will be used to evaluate portfolio profitability, volatility, and downside risk.
 
